@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Banking Business Models — Board Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#08111F;
+  --navy2:#0F1E33;
+  --navy3:#162742;
+  --navy4:#1E3355;
+  --gold:#C9A84C;
+  --gold2:#E8C56A;
+  --gold3:#F5D98A;
+  --cream:#F0EAD8;
+  --text:#EAE6DC;
+  --text2:#B8B09A;
+  --text3:#7A7264;
+  --teal:#3ABFB8;
+  --coral:#E8765C;
+  --blue:#4A9EE0;
+  --green:#6DBF8A;
+  --border:rgba(201,168,76,0.18);
+  --border2:rgba(201,168,76,0.35);
+  --r:10px;
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  background:var(--navy);
+  color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  font-weight:300;
+  line-height:1.7;
+  overflow-x:hidden;
+}
+
+/* ── LAYOUT ── */
+.shell{display:flex;min-height:100vh}
+.sidebar{
+  width:260px;
+  min-width:260px;
+  background:var(--navy2);
+  border-right:1px solid var(--border);
+  position:fixed;
+  top:0;left:0;height:100vh;
+  display:flex;flex-direction:column;
+  z-index:100;
+  overflow-y:auto;
+}
+.main{margin-left:260px;flex:1;min-height:100vh}
+
+/* ── SIDEBAR ── */
+.sidebar-brand{padding:28px 24px 20px;border-bottom:1px solid var(--border)}
+.sidebar-brand .label{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:6px}
+.sidebar-brand .title{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;color:var(--cream);line-height:1.3}
+.sidebar-brand .meta{font-size:11px;color:var(--text3);margin-top:6px}
+
+.sidebar-timer{
+  margin:16px;padding:12px 16px;
+  background:rgba(201,168,76,0.08);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  display:flex;align-items:center;gap:10px;
+}
+.sidebar-timer .clock-icon{font-size:18px;color:var(--gold)}
+.sidebar-timer .time-label{font-size:11px;color:var(--text3)}
+.sidebar-timer .time-val{font-size:14px;font-weight:600;color:var(--gold);font-family:'DM Mono',monospace}
+
+.nav-section{padding:8px 0}
+.nav-section-label{
+  font-size:9px;letter-spacing:2.5px;text-transform:uppercase;
+  color:var(--text3);font-weight:500;
+  padding:8px 24px 4px;
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 24px;cursor:pointer;
+  transition:all .2s;position:relative;
+  border:none;background:none;width:100%;text-align:left;
+  color:var(--text2);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:400;
+}
+.nav-item:hover{color:var(--cream);background:rgba(255,255,255,0.04)}
+.nav-item.active{color:var(--gold2);background:rgba(201,168,76,0.08)}
+.nav-item.active::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:var(--gold);border-radius:0 3px 3px 0;
+}
+.nav-num{
+  width:22px;height:22px;border-radius:50%;
+  background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:600;color:var(--text3);flex-shrink:0;
+  font-family:'DM Mono',monospace;
+}
+.nav-item.active .nav-num{background:rgba(201,168,76,0.2);border-color:var(--gold);color:var(--gold)}
+.nav-item.done .nav-num{background:rgba(109,191,138,0.15);border-color:var(--green);color:var(--green)}
+
+.sidebar-footer{margin-top:auto;padding:16px;border-top:1px solid var(--border)}
+.progress-bar-wrap{margin-top:8px}
+.progress-label{font-size:11px;color:var(--text3);display:flex;justify-content:space-between;margin-bottom:6px}
+.progress-bar{height:4px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:2px;transition:width .4s ease}
+
+/* ── SECTIONS ── */
+section{min-height:100vh;padding:60px 56px;display:none}
+section.active{display:block}
+.section-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:10px;letter-spacing:3px;text-transform:uppercase;
+  color:var(--gold);font-weight:500;margin-bottom:16px;
+}
+.section-eyebrow::before{content:'';width:24px;height:1px;background:var(--gold)}
+.section-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(32px,4vw,52px);font-weight:300;
+  color:var(--cream);line-height:1.15;margin-bottom:12px;
+}
+.section-subtitle{font-size:16px;color:var(--text2);max-width:680px;line-height:1.7;margin-bottom:40px}
+
+/* ── CARDS ── */
+.card{
+  background:var(--navy2);border:1px solid var(--border);
+  border-radius:var(--r);padding:24px 28px;
+}
+.card-accent{border-left:3px solid var(--gold);padding-left:20px}
+.card-title{font-size:13px;font-weight:500;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.card h3{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--cream);margin-bottom:8px}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+
+/* ── STAT CARDS ── */
+.stat-card{
+  background:var(--navy3);border:1px solid var(--border);
+  border-radius:var(--r);padding:20px 24px;text-align:center;
+}
+.stat-num{
+  font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:300;
+  color:var(--gold2);line-height:1;margin-bottom:6px;
+}
+.stat-unit{font-size:16px;vertical-align:super}
+.stat-label{font-size:12px;color:var(--text2);font-weight:400}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:4px}
+
+/* ── TABS ── */
+.tab-bar{
+  display:flex;gap:0;border-bottom:1px solid var(--border);
+  margin-bottom:28px;overflow-x:auto;
+}
+.tab-btn{
+  padding:10px 22px;font-size:13px;font-weight:500;
+  color:var(--text2);cursor:pointer;border:none;background:none;
+  border-bottom:2px solid transparent;margin-bottom:-1px;
+  transition:all .2s;white-space:nowrap;font-family:'DM Sans',sans-serif;
+}
+.tab-btn:hover{color:var(--cream)}
+.tab-btn.active{color:var(--gold2);border-bottom-color:var(--gold)}
+.tab-panel{display:none}
+.tab-panel.active{display:block;animation:fadeIn .3s ease}
+
+/* ── BADGES ── */
+.badge{
+  display:inline-block;padding:3px 10px;border-radius:20px;
+  font-size:11px;font-weight:500;letter-spacing:.5px;
+}
+.badge-gold{background:rgba(201,168,76,0.15);color:var(--gold2);border:1px solid rgba(201,168,76,0.3)}
+.badge-teal{background:rgba(58,191,184,0.12);color:var(--teal);border:1px solid rgba(58,191,184,0.25)}
+.badge-coral{background:rgba(232,118,92,0.12);color:var(--coral);border:1px solid rgba(232,118,92,0.25)}
+.badge-blue{background:rgba(74,158,224,0.12);color:var(--blue);border:1px solid rgba(74,158,224,0.25)}
+.badge-green{background:rgba(109,191,138,0.12);color:var(--green);border:1px solid rgba(109,191,138,0.25)}
+
+/* ── COMPARISON TABLE ── */
+.compare-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.compare-table th{
+  padding:12px 16px;text-align:left;
+  font-size:11px;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--text3);font-weight:500;border-bottom:1px solid var(--border2);
+}
+.compare-table td{padding:12px 16px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:top}
+.compare-table tr:last-child td{border-bottom:none}
+.compare-table tr:hover td{background:rgba(255,255,255,0.02)}
+.compare-table .highlight{color:var(--cream);font-weight:500}
+
+/* ── QUOTE ── */
+.pull-quote{
+  border-left:3px solid var(--gold);padding:16px 24px;
+  background:rgba(201,168,76,0.05);border-radius:0 var(--r) var(--r) 0;
+  margin:24px 0;
+}
+.pull-quote p{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:300;font-style:italic;color:var(--cream);line-height:1.6}
+.pull-quote cite{font-size:12px;color:var(--text3);display:block;margin-top:8px;font-style:normal}
+
+/* ── ACCORDION ── */
+.accordion{border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:12px}
+.acc-header{
+  padding:16px 20px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;
+  font-size:14px;font-weight:500;color:var(--cream);
+  background:var(--navy2);transition:background .2s;user-select:none;
+}
+.acc-header:hover{background:var(--navy3)}
+.acc-arrow{color:var(--gold);transition:transform .25s;font-size:18px;font-weight:300}
+.acc-header.open .acc-arrow{transform:rotate(45deg)}
+.acc-body{display:none;padding:16px 20px 20px;background:var(--navy);font-size:14px;color:var(--text2);line-height:1.75;border-top:1px solid var(--border)}
+.acc-body.open{display:block;animation:slideDown .25s ease}
+
+/* ── TIMELINE ── */
+.timeline{position:relative;padding-left:32px}
+.timeline::before{content:'';position:absolute;left:7px;top:8px;bottom:8px;width:1px;background:var(--border2)}
+.timeline-item{position:relative;margin-bottom:24px}
+.timeline-dot{
+  position:absolute;left:-28px;top:4px;
+  width:14px;height:14px;border-radius:50%;
+  background:var(--navy);border:2px solid var(--gold);
+  display:flex;align-items:center;justify-content:center;
+}
+.timeline-dot.done{background:var(--gold);border-color:var(--gold)}
+.timeline-year{font-size:11px;color:var(--gold);font-weight:600;margin-bottom:2px;font-family:'DM Mono',monospace}
+.timeline-title{font-size:14px;font-weight:500;color:var(--cream);margin-bottom:4px}
+.timeline-desc{font-size:13px;color:var(--text2)}
+
+/* ── PLAYER CARD ── */
+.player-card{
+  background:var(--navy3);border:1px solid var(--border);
+  border-radius:var(--r);padding:20px;cursor:pointer;
+  transition:all .25s;
+}
+.player-card:hover{border-color:var(--border2);transform:translateY(-2px);background:var(--navy4)}
+.player-logo{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--gold2);margin-bottom:8px}
+.player-hq{font-size:11px;color:var(--text3);margin-bottom:12px}
+.player-stat{display:flex;gap:16px;margin-top:12px}
+.player-stat-item label{font-size:10px;color:var(--text3);display:block}
+.player-stat-item span{font-size:16px;font-weight:600;color:var(--cream)}
+.player-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+
+/* ── FLOW DIAGRAM ── */
+.flow-wrap{overflow-x:auto;padding-bottom:8px}
+.flow{display:flex;align-items:center;gap:8px;min-width:600px}
+.flow-node{
+  flex:1;text-align:center;
+  background:var(--navy3);border:1px solid var(--border);
+  border-radius:8px;padding:14px 12px;
+  font-size:12px;color:var(--cream);
+}
+.flow-node .fn-icon{font-size:22px;margin-bottom:6px;display:block}
+.flow-node.accent{border-color:var(--gold);background:rgba(201,168,76,0.08)}
+.flow-arrow{color:var(--text3);font-size:20px;flex-shrink:0}
+
+/* ── RADAR CHART ── */
+canvas.radar{display:block;max-width:300px;margin:0 auto}
+
+/* ── REVENUE MODEL ── */
+.rev-bar-wrap{margin-bottom:14px}
+.rev-bar-label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.rev-bar-label .name{color:var(--cream)}
+.rev-bar-label .val{color:var(--gold);font-family:'DM Mono',monospace;font-size:12px}
+.rev-bar{height:10px;background:rgba(255,255,255,0.07);border-radius:5px;overflow:hidden}
+.rev-bar-fill{height:100%;border-radius:5px;transition:width 1s ease}
+
+/* ── DISCUSSION BOX ── */
+.discussion-box{
+  background:rgba(201,168,76,0.06);
+  border:1px solid rgba(201,168,76,0.25);
+  border-radius:var(--r);padding:24px 28px;margin-top:32px;
+}
+.discussion-box .disc-title{
+  font-size:11px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--gold);font-weight:600;margin-bottom:16px;
+  display:flex;align-items:center;gap:8px;
+}
+.discussion-box .disc-title::before{
+  content:'◆';font-size:8px;
+}
+.disc-q{
+  font-size:15px;color:var(--cream);margin-bottom:10px;
+  padding-left:16px;border-left:2px solid var(--gold3);
+  font-style:italic;
+}
+
+/* ── COVER ── */
+.cover-wrap{
+  min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+  padding:60px 56px;position:relative;overflow:hidden;
+}
+.cover-bg{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at 80% 20%,rgba(201,168,76,0.07) 0%,transparent 60%),
+             radial-gradient(ellipse at 20% 80%,rgba(74,158,224,0.05) 0%,transparent 50%);
+  pointer-events:none;
+}
+.cover-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.3);
+  border-radius:20px;padding:6px 16px;font-size:11px;color:var(--gold);
+  letter-spacing:2px;text-transform:uppercase;font-weight:500;margin-bottom:32px;
+}
+.cover-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(40px,6vw,72px);font-weight:300;
+  color:var(--cream);line-height:1.1;margin-bottom:20px;
+}
+.cover-title em{font-style:italic;color:var(--gold2)}
+.cover-desc{font-size:16px;color:var(--text2);max-width:600px;margin-bottom:48px;line-height:1.8}
+
+.agenda-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:760px;margin-bottom:48px}
+.agenda-item{
+  display:flex;align-items:flex-start;gap:16px;
+  background:var(--navy2);border:1px solid var(--border);
+  border-radius:var(--r);padding:18px 20px;
+}
+.agenda-num{
+  font-family:'DM Mono',monospace;font-size:11px;
+  color:var(--gold);background:rgba(201,168,76,0.12);
+  border:1px solid rgba(201,168,76,0.25);border-radius:4px;
+  padding:3px 7px;flex-shrink:0;margin-top:2px;
+}
+.agenda-text h4{font-size:14px;font-weight:500;color:var(--cream);margin-bottom:3px}
+.agenda-text p{font-size:12px;color:var(--text3);line-height:1.5}
+.agenda-time{
+  font-family:'DM Mono',monospace;font-size:10px;color:var(--teal);
+  margin-top:6px;display:block;
+}
+
+.cover-meta{display:flex;gap:32px;border-top:1px solid var(--border);padding-top:28px}
+.cover-meta-item label{font-size:10px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;display:block;margin-bottom:4px}
+.cover-meta-item span{font-size:14px;color:var(--cream);font-weight:500}
+
+/* ── MATRIX ── */
+.matrix{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;aspect-ratio:1.4}
+.matrix-cell{padding:20px;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.matrix-cell .mc-label{font-size:12px;font-weight:600;color:var(--cream);margin-bottom:4px}
+.matrix-cell .mc-sub{font-size:11px;color:var(--text2)}
+.matrix-cell.q1{background:rgba(74,158,224,0.15)}
+.matrix-cell.q2{background:rgba(109,191,138,0.18)}
+.matrix-cell.q3{background:rgba(255,255,255,0.04)}
+.matrix-cell.q4{background:rgba(201,168,76,0.12)}
+.matrix-axis-x{font-size:11px;color:var(--text3);text-align:center;margin-top:8px;letter-spacing:1px}
+.matrix-axis-y{font-size:11px;color:var(--text3);writing-mode:vertical-rl;text-align:center;margin-right:8px;letter-spacing:1px}
+
+/* ── MISC ── */
+ul.styled{list-style:none;padding:0}
+ul.styled li{padding:7px 0 7px 20px;position:relative;color:var(--text2);font-size:14px;border-bottom:1px solid rgba(255,255,255,0.04)}
+ul.styled li::before{content:'→';position:absolute;left:0;color:var(--gold);font-weight:500}
+ul.styled li:last-child{border-bottom:none}
+
+.note-box{background:rgba(58,191,184,0.07);border:1px solid rgba(58,191,184,0.2);border-radius:8px;padding:14px 18px;font-size:13px;color:var(--teal);margin-top:16px}
+
+.divider{height:1px;background:var(--border);margin:36px 0}
+
+.two-col{display:grid;grid-template-columns:3fr 2fr;gap:32px;align-items:start}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+
+.tag-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+
+.number-big{font-family:'Cormorant Garamond',serif;font-size:52px;font-weight:300;color:var(--gold2);line-height:1}
+.number-big sup{font-size:24px;vertical-align:super}
+
+/* ── SECTION NAV FOOTER ── */
+.sec-nav{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:56px;padding-top:28px;border-top:1px solid var(--border);
+}
+.nav-btn{
+  display:flex;align-items:center;gap:10px;
+  background:var(--navy2);border:1px solid var(--border);
+  border-radius:8px;padding:10px 20px;
+  color:var(--text2);font-size:13px;font-weight:500;
+  cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;
+}
+.nav-btn:hover{border-color:var(--gold);color:var(--gold2)}
+.nav-btn.primary{background:rgba(201,168,76,0.12);border-color:var(--gold);color:var(--gold2)}
+.nav-btn .arrow{color:var(--gold)}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+section.active{animation:fadeIn .35s ease}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--navy)}
+::-webkit-scrollbar-thumb{background:var(--navy4);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text3)}
+
+@media(max-width:900px){
+  .sidebar{width:220px;min-width:220px}
+  .main{margin-left:220px}
+  section{padding:40px 32px}
+  .grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
+  .agenda-grid,.two-col,.three-col{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<body>
+<div class="shell">
+
+<!-- ══ SIDEBAR ══ -->
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <div class="label">Board Training Session</div>
+    <div class="title">Digital Banking Business Models</div>
+    <div class="meta">2-Hour Executive Programme</div>
+  </div>
+  <div class="sidebar-timer">
+    <span class="clock-icon">◷</span>
+    <div>
+      <div class="time-label">Session duration</div>
+      <div class="time-val">2:00 HRS</div>
+    </div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Programme</div>
+    <button class="nav-item active" onclick="goto(0)"><span class="nav-num">◆</span> Overview & Agenda</button>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Modules</div>
+    <button class="nav-item" onclick="goto(1)"><span class="nav-num">01</span> Neobanks & Challengers</button>
+    <button class="nav-item" onclick="goto(2)"><span class="nav-num">02</span> Platform & Open Banking</button>
+    <button class="nav-item" onclick="goto(3)"><span class="nav-num">03</span> Fintech: Collaborate or Compete</button>
+    <button class="nav-item" onclick="goto(4)"><span class="nav-num">04</span> Revenue & Value Creation</button>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Close</div>
+    <button class="nav-item" onclick="goto(5)"><span class="nav-num">⊕</span> Key Takeaways</button>
+  </div>
+  <div class="sidebar-footer">
+    <div class="progress-label"><span>Session progress</span><span id="prog-pct">0%</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+</nav>
+
+<!-- ══ MAIN ══ -->
+<main class="main">
+
+<!-- ══════ SECTION 0: COVER ══════ -->
+<section id="s0" class="active">
+  <div class="cover-wrap">
+    <div class="cover-bg"></div>
+    <div class="cover-badge">◆ Board of Directors · Executive Training</div>
+    <h1 class="cover-title">Digital Banking<br><em>Business Models</em></h1>
+    <p class="cover-desc">A strategic examination of how digital-first financial institutions are reshaping the banking industry — and what it means for your institution's future.</p>
+    <div class="agenda-grid">
+      <div class="agenda-item">
+        <div class="agenda-num">01</div>
+        <div class="agenda-text">
+          <h4>Neobanks & Challenger Banks</h4>
+          <p>Who they are, how they operate, and why they're winning customers</p>
+          <span class="agenda-time">▶ 25 min</span>
+        </div>
+      </div>
+      <div class="agenda-item">
+        <div class="agenda-num">02</div>
+        <div class="agenda-text">
+          <h4>Platform & Open Banking</h4>
+          <p>APIs, ecosystem models, and the regulatory shift to open data</p>
+          <span class="agenda-time">▶ 25 min</span>
+        </div>
+      </div>
+      <div class="agenda-item">
+        <div class="agenda-num">03</div>
+        <div class="agenda-text">
+          <h4>Fintech: Collaborate or Compete</h4>
+          <p>Strategic frameworks for navigating the fintech relationship</p>
+          <span class="agenda-time">▶ 25 min</span>
+        </div>
+      </div>
+      <div class="agenda-item">
+        <div class="agenda-num">04</div>
+        <div class="agenda-text">
+          <h4>Revenue & Value Creation</h4>
+          <p>New revenue streams, unit economics, and sustainable growth models</p>
+          <span class="agenda-time">▶ 30 min</span>
+        </div>
+      </div>
+    </div>
+    <div class="cover-meta">
+      <div class="cover-meta-item"><label>Format</label><span>Interactive · Discussion-based</span></div>
+      <div class="cover-meta-item"><label>Duration</label><span>2 hours including Q&A</span></div>
+      <div class="cover-meta-item"><label>Audience</label><span>Board of Directors</span></div>
+    </div>
+  </div>
+  <div class="sec-nav">
+    <span></span>
+    <button class="nav-btn primary" onclick="goto(1)">Begin Module 01 <span class="arrow">→</span></button>
+  </div>
+</section>
+
+<!-- ══════ SECTION 1: NEOBANKS ══════ -->
+<section id="s1">
+  <div class="section-eyebrow">Module 01 · 25 min</div>
+  <h2 class="section-title">Neobanks &<br>Challenger Banks</h2>
+  <p class="section-subtitle">Digital-first institutions are redefining what a bank looks like — lighter infrastructure, lower costs, and relentless focus on customer experience.</p>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="tab(this,'t1')">Overview</button>
+    <button class="tab-btn" onclick="tab(this,'t1')">Key Players</button>
+    <button class="tab-btn" onclick="tab(this,'t1')">Business Model</button>
+    <button class="tab-btn" onclick="tab(this,'t1')">Threat Analysis</button>
+  </div>
+
+  <!-- TAB 1: Overview -->
+  <div class="tab-panel active" id="t1-0">
+
+    <!-- Four qualitative insight cards replacing stat cards -->
+    <div class="grid-4" style="margin-bottom:32px">
+      <div class="stat-card">
+        <div style="font-size:28px;margin-bottom:8px">📈</div>
+        <div class="stat-label">Fastest-growing segment in financial services globally</div>
+        <div class="stat-sub">Neobank market expanding rapidly across all regions</div>
+      </div>
+      <div class="stat-card">
+        <div style="font-size:28px;margin-bottom:8px">🌍</div>
+        <div class="stat-label">Hundreds of neobanks now operating worldwide</div>
+        <div class="stat-sub">Present in mature and emerging markets alike</div>
+      </div>
+      <div class="stat-card">
+        <div style="font-size:28px;margin-bottom:8px">👥</div>
+        <div class="stat-label">Customer base growing at an accelerating pace</div>
+        <div class="stat-sub">Projected to serve a significant share of banked population</div>
+      </div>
+      <div class="stat-card">
+        <div style="font-size:28px;margin-bottom:8px">💡</div>
+        <div class="stat-label">Structurally lower cost to serve than traditional banks</div>
+        <div class="stat-sub">Due to no branches, cloud infrastructure, and automation</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-title">Definitions</div>
+          <h3>Neobank vs Challenger Bank</h3>
+          <p style="font-size:14px;color:var(--text2);margin-bottom:16px">These terms are often used interchangeably but carry distinct meanings:</p>
+          <table class="compare-table">
+            <thead><tr><th>Dimension</th><th>Neobank</th><th>Challenger Bank</th></tr></thead>
+            <tbody>
+              <tr><td>Banking Licence</td><td>No — relies on a partner bank</td><td class="highlight">Yes — holds its own licence</td></tr>
+              <tr><td>Regulatory Status</td><td>E-money institution</td><td class="highlight">Fully regulated bank</td></tr>
+              <tr><td>Deposit Protection</td><td>Limited or none</td><td class="highlight">Full PIDM protection (Malaysia)</td></tr>
+              <tr><td>Products Offered</td><td>Accounts, cards, FX</td><td class="highlight">Full banking suite</td></tr>
+              <tr><td>Capital Requirements</td><td>Relatively low</td><td>Significant</td></tr>
+              <tr><td>Speed to Market</td><td class="highlight">Very fast</td><td>Slower — compliance heavy</td></tr>
+              <tr><td>Examples</td><td>Wise, Revolut (early)</td><td class="highlight">Monzo, N26, GXBank</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note-box">
+          <strong>Malaysian Context:</strong> Bank Negara Malaysia issued five digital bank licences in 2022. GXBank (Grab-led) and Boost Bank (Axiata-RHB) were among the first to launch, with AEON Bank and others following. All operate under BNM's Digital Bank Framework.
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title">Why Now?</div>
+          <h3>The enabling conditions</h3>
+          <div class="timeline" style="margin-top:16px">
+            <div class="timeline-item">
+              <div class="timeline-dot done"></div>
+              <div class="timeline-year">Post-GFC Era</div>
+              <div class="timeline-title">Trust deficit in traditional banks</div>
+              <div class="timeline-desc">Customers opened to alternatives after the financial crisis.</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot done"></div>
+              <div class="timeline-year">Mid-2010s</div>
+              <div class="timeline-title">Cloud & API infrastructure matured</div>
+              <div class="timeline-desc">Building a bank no longer required a data centre.</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot done"></div>
+              <div class="timeline-year">Late 2010s</div>
+              <div class="timeline-title">Regulatory sandboxes opened</div>
+              <div class="timeline-desc">UK, EU, Singapore, Malaysia created pathways for digital banks.</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-year">2022 – Present</div>
+              <div class="timeline-title">Profitability pivot</div>
+              <div class="timeline-desc">Challengers shift from growth-at-all-costs to sustainable unit economics.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: Key Players -->
+  <div class="tab-panel" id="t1-1">
+    <p style="font-size:14px;color:var(--text2);margin-bottom:24px">A snapshot of leading digital banks globally and in the region — illustrating the range of models and markets.</p>
+    <div class="grid-3" style="margin-bottom:28px">
+      <div class="player-card">
+        <div class="player-logo">Revolut</div>
+        <div class="player-hq">🇬🇧 United Kingdom · Est. 2015</div>
+        <div class="tag-row"><span class="badge badge-gold">Full Bank Licence (UK)</span><span class="badge badge-teal">Crypto</span><span class="badge badge-blue">FX</span></div>
+        <div style="margin-top:12px;font-size:12px;color:var(--text2)">Began as a travel FX card; now one of the most valuable private financial companies in Europe. Multi-currency, crypto, and SME banking at scale.</div>
+      </div>
+      <div class="player-card">
+        <div class="player-logo">Nubank</div>
+        <div class="player-hq">🇧🇷 Brazil · Est. 2013</div>
+        <div class="tag-row"><span class="badge badge-gold">Profitable</span><span class="badge badge-teal">Latin America</span></div>
+        <div style="margin-top:12px;font-size:12px;color:var(--text2)">World's largest digital bank by active users outside of China. Reached sustained profitability through lending, credit cards, and cross-sell in underserved markets.</div>
+      </div>
+      <div class="player-card">
+        <div class="player-logo">Monzo</div>
+        <div class="player-hq">🇬🇧 United Kingdom · Est. 2015</div>
+        <div class="tag-row"><span class="badge badge-gold">Profitable</span><span class="badge badge-teal">SME Banking</span></div>
+        <div style="margin-top:12px;font-size:12px;color:var(--text2)">Pioneered the "hot coral card" and spending notifications. Reached full-year profitability and now expanding into business banking and the US market.</div>
+      </div>
+      <div class="player-card">
+        <div class="player-logo">Chime</div>
+        <div class="player-hq">🇺🇸 United States · Est. 2012</div>
+        <div class="tag-row"><span class="badge badge-coral">No Bank Licence</span><span class="badge badge-blue">Underbanked Focus</span></div>
+        <div style="margin-top:12px;font-size:12px;color:var(--text2)">Largest US neobank by users. Targets the underbanked segment with fee-free accounts and early payroll access. Operates through a partner bank.</div>
+      </div>
+      <div class="player-card">
+        <div class="player-logo">GXBank</div>
+        <div class="player-hq">🇲🇾 Malaysia · Est. 2024</div>
+        <div class="tag-row"><span class="badge badge-gold">BNM Licensed</span><span class="badge badge-teal">Grab Ecosystem</span></div>
+        <div style="margin-top:12px;font-size:12px;color:var(--text2)">Malaysia's first operational digital bank under BNM's licensing framework. Backed by Grab and the Kuok Group — leverages Grab's super-app ecosystem for distribution.</div>
+      </div>
+      <div class="player-card">
+        <div class="player-logo">WeBank</div>
+        <div class="player-hq">🇨🇳 China · Est. 2014</div>
+        <div class="tag-row"><span class="badge badge-gold">World's Largest Digital Bank</span></div>
+        <div style="margin-top:12px;font-size:12px;color:var(--text2)">Tencent-backed. Operates through WeChat, enabling banking at an unprecedented scale. The world's largest digital bank by customer count — a benchmark for embedded banking.</div>
+      </div>
+    </div>
+    <div class="pull-quote">
+      <p>"The question is no longer whether digital banks will be significant — it is whether traditional banks will adapt fast enough to remain relevant."</p>
+      <cite>— McKinsey Global Banking Annual Review</cite>
+    </div>
+  </div>
+
+  <!-- TAB 3: Business Model -->
+  <div class="tab-panel" id="t1-2">
+    <div class="two-col">
+      <div>
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-title">Cost Advantage</div>
+          <h3>The structural cost gap</h3>
+          <p style="font-size:13px;color:var(--text2);margin-bottom:20px">Digital banks operate at dramatically lower cost bases per customer, enabling aggressive pricing and higher margins — even at lower revenue per product.</p>
+          <div class="rev-bar-wrap">
+            <div class="rev-bar-label"><span class="name">Traditional Bank</span><span class="val" style="color:var(--coral)">Significantly higher</span></div>
+            <div class="rev-bar"><div class="rev-bar-fill" style="width:100%;background:rgba(232,118,92,0.7)"></div></div>
+          </div>
+          <div style="margin-top:4px;margin-bottom:12px;font-size:11px;color:var(--text3)">Branch network, legacy systems, large headcount</div>
+          <div class="rev-bar-wrap">
+            <div class="rev-bar-label"><span class="name">Challenger Bank</span><span class="val" style="color:var(--gold)">Much lower</span></div>
+            <div class="rev-bar"><div class="rev-bar-fill" style="width:25%;background:var(--gold)"></div></div>
+          </div>
+          <div style="margin-top:4px;margin-bottom:12px;font-size:11px;color:var(--text3)">Lean operations, own licence, limited physical presence</div>
+          <div class="rev-bar-wrap">
+            <div class="rev-bar-label"><span class="name">Pure Neobank</span><span class="val" style="color:var(--teal)">Lowest</span></div>
+            <div class="rev-bar"><div class="rev-bar-fill" style="width:7%;background:var(--teal)"></div></div>
+          </div>
+          <div style="margin-top:4px;font-size:11px;color:var(--text3)">No branches, cloud-native, partner bank, automated ops</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Operating Model</div>
+          <h3>What makes them different</h3>
+          <ul class="styled" style="margin-top:12px">
+            <li>No physical branch network — the single largest cost saving</li>
+            <li>Cloud-native core banking — no legacy mainframe debt</li>
+            <li>Lean headcount — operations automated via AI and ML</li>
+            <li>Viral acquisition through referral programmes</li>
+            <li>Mobile-first UX drives significantly higher engagement</li>
+            <li>Real-time transaction data enables personalised product offers</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title">Strategic Positioning</div>
+          <h3>Target segments</h3>
+          <div style="margin-top:16px">
+            <div style="margin-bottom:14px;padding:14px;background:var(--navy3);border-radius:8px">
+              <div style="font-size:12px;color:var(--teal);font-weight:600;margin-bottom:4px">UNDERSERVED SEGMENTS</div>
+              <p style="font-size:13px;color:var(--text2)">Unbanked and underbanked populations, gig economy workers, immigrants, young adults with thin credit files — segments traditional banks underserve.</p>
+            </div>
+            <div style="margin-bottom:14px;padding:14px;background:var(--navy3);border-radius:8px">
+              <div style="font-size:12px;color:var(--gold);font-weight:600;margin-bottom:4px">DIGITALLY NATIVE YOUTH</div>
+              <p style="font-size:13px;color:var(--text2)">Gen Z and Millennials expecting seamless mobile UX, instant notifications, and spending insights as a baseline — not a feature.</p>
+            </div>
+            <div style="margin-bottom:14px;padding:14px;background:var(--navy3);border-radius:8px">
+              <div style="font-size:12px;color:var(--blue);font-weight:600;margin-bottom:4px">INTERNATIONAL TRAVELLERS</div>
+              <p style="font-size:13px;color:var(--text2)">FX transparency, zero overseas fees, multi-currency wallets — a segment badly served by traditional bank fee structures.</p>
+            </div>
+            <div style="padding:14px;background:var(--navy3);border-radius:8px">
+              <div style="font-size:12px;color:var(--coral);font-weight:600;margin-bottom:4px">SMEs & FREELANCERS</div>
+              <p style="font-size:13px;color:var(--text2)">Instant account opening, automated invoicing, integrated accounting — designed for how small businesses actually operate.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: Threat Analysis -->
+  <div class="tab-panel" id="t1-3">
+    <div class="card" style="margin-bottom:24px">
+      <div class="card-title">Strategic Threat Assessment</div>
+      <h3>How real is the neobank threat?</h3>
+      <table class="compare-table" style="margin-top:16px">
+        <thead><tr><th>Banking Domain</th><th>Current Severity</th><th>Medium-term Outlook</th><th>What's at Risk</th></tr></thead>
+        <tbody>
+          <tr><td class="highlight">Customer Acquisition</td><td><span class="badge badge-coral">High</span></td><td><span class="badge badge-coral">Escalating</span></td><td style="color:var(--text2)">Youth segment, primary account status</td></tr>
+          <tr><td class="highlight">Transaction Revenue</td><td><span class="badge badge-gold">Medium</span></td><td><span class="badge badge-coral">Rising</span></td><td style="color:var(--text2)">FX, payments, current account fees</td></tr>
+          <tr><td class="highlight">Lending Market</td><td><span class="badge badge-teal">Low–Medium</span></td><td><span class="badge badge-gold">Medium</span></td><td style="color:var(--text2)">Personal loans, BNPL</td></tr>
+          <tr><td class="highlight">SME Banking</td><td><span class="badge badge-gold">Medium</span></td><td><span class="badge badge-coral">Rising</span></td><td style="color:var(--text2)">Business accounts, trade finance</td></tr>
+          <tr><td class="highlight">Wealth Management</td><td><span class="badge badge-teal">Low</span></td><td><span class="badge badge-gold">Medium</span></td><td style="color:var(--text2)">Robo-advisory, micro-investing</td></tr>
+          <tr><td class="highlight">Brand & Trust</td><td><span class="badge badge-teal">Low</span></td><td><span class="badge badge-teal">Low–Medium</span></td><td style="color:var(--text2)">Perception of security and stability</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note-box" style="background:rgba(201,168,76,0.07);border-color:rgba(201,168,76,0.2);color:var(--text2);font-size:14px">
+      <strong style="color:var(--gold)">Board consideration:</strong> The greatest risk is not the loss of customers today — it is the loss of the next generation's primary banking relationship. This is a compounding, long-term impact on the balance sheet that is difficult to reverse once lost.
+    </div>
+  </div>
+
+  <div class="discussion-box">
+    <div class="disc-title">Board Discussion Prompts</div>
+    <div class="disc-q">How is our institution currently positioned relative to the neobank value proposition — particularly on cost-to-serve and digital UX?</div>
+    <div class="disc-q">Which customer segments do we most risk losing to digital challengers over the next few years?</div>
+    <div class="disc-q">What would it take for us to launch a credible digital-first offering within our existing licence structure?</div>
+  </div>
+
+  <div class="sec-nav">
+    <button class="nav-btn" onclick="goto(0)"><span class="arrow">←</span> Overview</button>
+    <button class="nav-btn primary" onclick="goto(2)">Module 02: Platform Banking <span class="arrow">→</span></button>
+  </div>
+</section>
+
+<!-- ══════ SECTION 2: PLATFORM & OPEN BANKING ══════ -->
+<section id="s2">
+  <div class="section-eyebrow">Module 02 · 25 min</div>
+  <h2 class="section-title">Platform Banking &<br>Open Banking</h2>
+  <p class="section-subtitle">The shift from closed, proprietary systems to open, interconnected ecosystems is the defining architectural change in modern banking.</p>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="tab(this,'t2')">Open Banking</button>
+    <button class="tab-btn" onclick="tab(this,'t2')">API Economy</button>
+    <button class="tab-btn" onclick="tab(this,'t2')">Banking as a Service</button>
+    <button class="tab-btn" onclick="tab(this,'t2')">Platform Models</button>
+  </div>
+
+  <!-- TAB: Open Banking -->
+  <div class="tab-panel active" id="t2-0">
+    <div class="two-col">
+      <div>
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-title">What Is Open Banking?</div>
+          <h3>The regulated sharing of data</h3>
+          <p style="font-size:14px;color:var(--text2);margin-top:10px;margin-bottom:16px">Open banking mandates that banks share customer financial data — with consent — with authorised third-party providers through standardised APIs. It transforms data from a bank asset into a customer-owned resource.</p>
+          <div class="flow-wrap">
+            <div class="flow">
+              <div class="flow-node"><span class="fn-icon">🏦</span><div>Customer's Bank</div></div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-node accent"><span class="fn-icon">⚡</span><div>Open API</div></div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-node"><span class="fn-icon">📱</span><div>Third-Party App</div></div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-node"><span class="fn-icon">👤</span><div>Customer Value</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Regulatory Landscape</div>
+          <h3>Global mandates driving adoption</h3>
+          <table class="compare-table" style="margin-top:12px">
+            <thead><tr><th>Region</th><th>Regulation</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="highlight">European Union</td><td style="color:var(--text2)">PSD2 / PSD3</td><td><span class="badge badge-green">Live</span></td></tr>
+              <tr><td class="highlight">United Kingdom</td><td style="color:var(--text2)">Open Banking Standard</td><td><span class="badge badge-green">Live</span></td></tr>
+              <tr><td class="highlight">Australia</td><td style="color:var(--text2)">Consumer Data Right (CDR)</td><td><span class="badge badge-green">Live</span></td></tr>
+              <tr><td class="highlight">Singapore</td><td style="color:var(--text2)">MAS API Playbook</td><td><span class="badge badge-teal">Voluntary</span></td></tr>
+              <tr><td class="highlight">Malaysia</td><td style="color:var(--text2)">BNM Open API Framework</td><td><span class="badge badge-gold">Phased</span></td></tr>
+              <tr><td class="highlight">United States</td><td style="color:var(--text2)">CFPB Rule (Section 1033)</td><td><span class="badge badge-gold">Emerging</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title">Strategic Opportunities</div>
+          <h3>What open banking enables</h3>
+          <div style="margin-top:14px">
+            <div class="accordion">
+              <div class="acc-header" onclick="acc(this)">Account Aggregation <span class="acc-arrow">+</span></div>
+              <div class="acc-body">Customers see all accounts — across multiple banks — in a single view. Banks that host this dashboard command the customer relationship, even when they don't hold all the deposits. The aggregator becomes the financial home screen.</div>
+            </div>
+            <div class="accordion">
+              <div class="acc-header" onclick="acc(this)">Variable Recurring Payments (VRP) <span class="acc-arrow">+</span></div>
+              <div class="acc-body">Account-to-account payments with variable amounts, replacing card rails for subscriptions, payroll, and e-commerce. This is a direct structural threat to interchange revenue — one of the most valuable income streams in retail banking.</div>
+            </div>
+            <div class="accordion">
+              <div class="acc-header" onclick="acc(this)">Instant Credit Decisioning <span class="acc-arrow">+</span></div>
+              <div class="acc-body">Access to real transaction data enables lenders to underwrite in seconds rather than weeks. Fintechs offering income-verified BNPL and personal loans gain a significant approval-rate and speed advantage over traditional credit scoring methods.</div>
+            </div>
+            <div class="accordion">
+              <div class="acc-header" onclick="acc(this)">Personalised Financial Management <span class="acc-arrow">+</span></div>
+              <div class="acc-body">Transaction data feeds AI models that provide spending insights, savings nudges, and product recommendations at the moment of relevance. Dramatically increases engagement and product uptake compared to generic marketing.</div>
+            </div>
+            <div class="accordion">
+              <div class="acc-header" onclick="acc(this)">Embedded Finance at Point of Need <span class="acc-arrow">+</span></div>
+              <div class="acc-body">Financial products appear inside non-financial apps — e-commerce, ride-hailing, logistics. The bank becomes invisible infrastructure. This is simultaneously a risk (disintermediation) and an opportunity (BaaS revenue) for incumbent institutions.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: API Economy -->
+  <div class="tab-panel" id="t2-1">
+
+    <!-- Qualitative insight cards replacing stat cards -->
+    <div class="grid-3" style="margin-bottom:28px">
+      <div class="stat-card">
+        <div style="font-size:28px;margin-bottom:8px">🔌</div>
+        <div class="stat-label">Majority of global banks now offer public APIs</div>
+        <div class="stat-sub">Adoption has accelerated dramatically over the past decade</div>
+      </div>
+      <div class="stat-card">
+        <div style="font-size:28px;margin-bottom:8px">💰</div>
+        <div class="stat-label">API-enabled banking projected to unlock enormous value</div>
+        <div class="stat-sub">McKinsey estimates multi-trillion dollar opportunity by decade end</div>
+      </div>
+      <div class="stat-card">
+        <div style="font-size:28px;margin-bottom:8px">🤝</div>
+        <div class="stat-label">Banks with mature API programmes grow revenue faster</div>
+        <div class="stat-sub">Partnership ecosystems drive measurable outperformance</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title">API Maturity Framework</div>
+      <h3>The four stages of API strategy</h3>
+      <div class="grid-4" style="margin-top:16px">
+        <div style="text-align:center;padding:16px;background:var(--navy3);border-radius:8px;border:1px solid var(--border)">
+          <div style="font-size:28px;margin-bottom:8px">🔒</div>
+          <div style="font-size:12px;color:var(--text3);font-weight:600;letter-spacing:1px">STAGE 1</div>
+          <div style="font-size:14px;color:var(--cream);font-weight:500;margin:6px 0">Closed</div>
+          <div style="font-size:12px;color:var(--text2)">APIs for internal systems only. No external access.</div>
+        </div>
+        <div style="text-align:center;padding:16px;background:var(--navy3);border-radius:8px;border:1px solid rgba(201,168,76,0.15)">
+          <div style="font-size:28px;margin-bottom:8px">🤝</div>
+          <div style="font-size:12px;color:var(--text3);font-weight:600;letter-spacing:1px">STAGE 2</div>
+          <div style="font-size:14px;color:var(--cream);font-weight:500;margin:6px 0">Partner</div>
+          <div style="font-size:12px;color:var(--text2)">Selective API access for approved partners and fintechs.</div>
+        </div>
+        <div style="text-align:center;padding:16px;background:var(--navy3);border-radius:8px;border:1px solid rgba(201,168,76,0.25)">
+          <div style="font-size:28px;margin-bottom:8px">🌐</div>
+          <div style="font-size:12px;color:var(--text3);font-weight:600;letter-spacing:1px">STAGE 3</div>
+          <div style="font-size:14px;color:var(--cream);font-weight:500;margin:6px 0">Open</div>
+          <div style="font-size:12px;color:var(--text2)">Public developer portal, marketplace, and sandbox environment.</div>
+        </div>
+        <div style="text-align:center;padding:16px;background:rgba(201,168,76,0.08);border-radius:8px;border:1px solid var(--gold)">
+          <div style="font-size:28px;margin-bottom:8px">🏗️</div>
+          <div style="font-size:12px;color:var(--gold);font-weight:600;letter-spacing:1px">STAGE 4</div>
+          <div style="font-size:14px;color:var(--cream);font-weight:500;margin:6px 0">Platform</div>
+          <div style="font-size:12px;color:var(--text2)">Bank as marketplace — third parties build on the bank's infrastructure.</div>
+        </div>
+      </div>
+    </div>
+    <div class="pull-quote">
+      <p>"Banks that treat their APIs as products — not just connectivity plumbing — are building the platforms that will define banking in the years ahead."</p>
+      <cite>— World Economic Forum, The Future of Financial Services</cite>
+    </div>
+  </div>
+
+  <!-- TAB: BaaS -->
+  <div class="tab-panel" id="t2-2">
+    <div class="two-col">
+      <div>
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-title">Banking as a Service</div>
+          <h3>Becoming the infrastructure layer</h3>
+          <p style="font-size:14px;color:var(--text2);margin:12px 0">BaaS enables any company to offer financial products by layering on top of a licensed bank's regulated infrastructure through APIs. The bank earns fee income without taking on customer acquisition cost.</p>
+          <div class="flow-wrap" style="margin-top:16px">
+            <div style="display:grid;grid-template-columns:1fr;gap:4px">
+              <div style="background:rgba(74,158,224,0.12);border:1px solid rgba(74,158,224,0.25);border-radius:6px;padding:12px 16px;font-size:13px;color:var(--blue);text-align:center">Non-bank company (retailer, telco, super-app)</div>
+              <div style="text-align:center;color:var(--text3);font-size:20px">↕ API</div>
+              <div style="background:rgba(201,168,76,0.1);border:1px solid var(--gold);border-radius:6px;padding:12px 16px;font-size:13px;color:var(--gold2);text-align:center;font-weight:500">BaaS Platform / Middleware</div>
+              <div style="text-align:center;color:var(--text3);font-size:20px">↕ Regulated connection</div>
+              <div style="background:rgba(109,191,138,0.1);border:1px solid rgba(109,191,138,0.25);border-radius:6px;padding:12px 16px;font-size:13px;color:var(--green);text-align:center;font-weight:500">Licensed Bank (YOUR INSTITUTION)</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">BaaS Revenue Model</div>
+          <h3>Fee structures</h3>
+          <ul class="styled" style="margin-top:12px">
+            <li>Monthly platform access fee per partner</li>
+            <li>Per-transaction fee on payment volumes</li>
+            <li>Interchange share on embedded cards</li>
+            <li>Interest income on float balances held</li>
+            <li>KYC/AML service fee per onboarded user</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title">Case Studies</div>
+          <h3>Who's doing it well</h3>
+          <div style="margin-top:14px">
+            <div style="padding:14px;background:var(--navy3);border-radius:8px;margin-bottom:12px">
+              <div style="font-size:13px;font-weight:600;color:var(--cream);margin-bottom:4px">BBVA (Spain)</div>
+              <p style="font-size:12px;color:var(--text2)">Launched BBVA API Market in 2017. Now tens of thousands of developers and hundreds of third-party integrations. Earns API-derived revenue across multiple markets.</p>
+            </div>
+            <div style="padding:14px;background:var(--navy3);border-radius:8px;margin-bottom:12px">
+              <div style="font-size:13px;font-weight:600;color:var(--cream);margin-bottom:4px">Goldman Sachs (Transaction Banking)</div>
+              <p style="font-size:12px;color:var(--text2)">Provides treasury and payments infrastructure to large corporate clients via API — a significant revenue business built entirely on BaaS principles.</p>
+            </div>
+            <div style="padding:14px;background:var(--navy3);border-radius:8px;margin-bottom:12px">
+              <div style="font-size:13px;font-weight:600;color:var(--cream);margin-bottom:4px">Solarisbank (Germany)</div>
+              <p style="font-size:12px;color:var(--text2)">Pure-play BaaS bank. Powers the banking features of brands including Samsung Pay, Vivid Money, and Tomorrow — entirely invisible to end customers.</p>
+            </div>
+            <div style="padding:14px;background:var(--navy3);border-radius:8px">
+              <div style="font-size:13px;font-weight:600;color:var(--cream);margin-bottom:4px">DBS Bank (Singapore)</div>
+              <p style="font-size:12px;color:var(--text2)">API developer portal active since 2017. Powers embedded banking for Grab, Singapore Airlines, and various government services. Repeatedly named World's Best Digital Bank.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Platform Models -->
+  <div class="tab-panel" id="t2-3">
+    <div class="card" style="margin-bottom:24px">
+      <div class="card-title">Platform Banking Spectrum</div>
+      <h3>From product manufacturer to ecosystem orchestrator</h3>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px">
+        <div style="padding:20px;background:var(--navy3);border-radius:8px;border:1px solid var(--border)">
+          <div style="font-size:11px;color:var(--text3);letter-spacing:1px;font-weight:600;margin-bottom:8px">MODEL 1</div>
+          <div style="font-size:16px;color:var(--cream);font-weight:500;margin-bottom:10px">Integrated Bank</div>
+          <p style="font-size:12px;color:var(--text2);line-height:1.7">Traditional model. Bank owns all products and distributes through its own channels. Maximum control, minimum partnership agility. Where most incumbents sit today.</p>
+          <div style="margin-top:12px;font-size:11px;color:var(--text3)">Example: Most traditional banks today</div>
+        </div>
+        <div style="padding:20px;background:rgba(201,168,76,0.07);border-radius:8px;border:1px solid rgba(201,168,76,0.3)">
+          <div style="font-size:11px;color:var(--gold);letter-spacing:1px;font-weight:600;margin-bottom:8px">MODEL 2</div>
+          <div style="font-size:16px;color:var(--cream);font-weight:500;margin-bottom:10px">Open Bank</div>
+          <p style="font-size:12px;color:var(--text2);line-height:1.7">Bank produces its own products AND distributes third-party products to customers. Becomes a marketplace, increasing wallet share without manufacturing everything.</p>
+          <div style="margin-top:12px;font-size:11px;color:var(--gold)">Example: DBS, HSBC Kinetic</div>
+        </div>
+        <div style="padding:20px;background:rgba(58,191,184,0.07);border-radius:8px;border:1px solid rgba(58,191,184,0.25)">
+          <div style="font-size:11px;color:var(--teal);letter-spacing:1px;font-weight:600;margin-bottom:8px">MODEL 3</div>
+          <div style="font-size:16px;color:var(--cream);font-weight:500;margin-bottom:10px">Invisible Bank</div>
+          <p style="font-size:12px;color:var(--text2);line-height:1.7">Bank provides regulated infrastructure powering financial services inside other brands. Revenue from wholesale banking, float income, and fees. No direct customer branding.</p>
+          <div style="margin-top:12px;font-size:11px;color:var(--teal)">Example: Solarisbank, Cross River</div>
+        </div>
+      </div>
+    </div>
+    <div class="note-box">
+      <strong>Key Insight:</strong> Most incumbents need to become hybrid — maintaining the customer relationship (Model 1) while opening select infrastructure to partners (Model 2/3). The risk of Model 3 is becoming a commoditised utility with diminishing pricing power over time.
+    </div>
+  </div>
+
+  <div class="discussion-box">
+    <div class="disc-title">Board Discussion Prompts</div>
+    <div class="disc-q">Is our institution positioned as a financial services manufacturer, distributor, or platform? Which should we aspire to be in five years?</div>
+    <div class="disc-q">What is our current API readiness? Do we have the architecture to participate in open banking ecosystems competitively?</div>
+    <div class="disc-q">Should we be building BaaS capabilities, or risk becoming the licensed backbone for our competitors' products?</div>
+  </div>
+
+  <div class="sec-nav">
+    <button class="nav-btn" onclick="goto(1)"><span class="arrow">←</span> Module 01</button>
+    <button class="nav-btn primary" onclick="goto(3)">Module 03: Fintech Strategy <span class="arrow">→</span></button>
+  </div>
+</section>
+
+<!-- ══════ SECTION 3: FINTECH ══════ -->
+<section id="s3">
+  <div class="section-eyebrow">Module 03 · 25 min</div>
+  <h2 class="section-title">Fintech: Collaborate<br>or Compete?</h2>
+  <p class="section-subtitle">The answer is rarely binary. Strategic clarity requires understanding where fintech creates value, where it threatens margins, and where partnership accelerates your agenda.</p>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="tab(this,'t3')">Competitive Landscape</button>
+    <button class="tab-btn" onclick="tab(this,'t3')">Collaboration Models</button>
+    <button class="tab-btn" onclick="tab(this,'t3')">Decision Framework</button>
+    <button class="tab-btn" onclick="tab(this,'t3')">Case Studies</button>
+  </div>
+
+  <!-- TAB: Landscape -->
+  <div class="tab-panel active" id="t3-0">
+
+    <!-- Qualitative insight cards -->
+    <div class="grid-4" style="margin-bottom:32px">
+      <div class="stat-card">
+        <div style="font-size:28px;margin-bottom:8px">📉</div>
+        <div class="stat-label">Fintech investment peaked and is now rationalising</div>
+        <div class="stat-sub">The easy capital era is over — only viable models survive</div>
+      </div>
+      <div class="stat-card">
+        <div style="font-size:28px;margin-bottom:8px">🌐</div>
+        <div class="stat-label">Thousands of active fintech companies worldwide</div>
+        <div class="stat-sub">Every banking domain now has dedicated fintech competitors</div>
+      </div>
+      <div class="stat-card">
+        <div style="font-size:28px;margin-bottom:8px">⚠️</div>
+        <div class="stat-label">A significant share of traditional banking revenue is at risk</div>
+        <div class="stat-sub">From fintech disruption over the next decade (McKinsey)</div>
+      </div>
+      <div class="stat-card">
+        <div style="font-size:28px;margin-bottom:8px">🤝</div>
+        <div class="stat-label">Most banks now have at least one fintech partnership</div>
+        <div class="stat-sub">Rapid shift from competition to coopetition</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">The Fintech Attack Map</div>
+        <h3>Where fintechs are targeting banks</h3>
+        <table class="compare-table" style="margin-top:14px">
+          <thead><tr><th>Banking Domain</th><th>Fintech Attackers</th><th>Revenue at Risk</th></tr></thead>
+          <tbody>
+            <tr><td class="highlight">Payments & FX</td><td style="color:var(--text2)">Wise, Stripe, PayPal, GrabPay</td><td><span class="badge badge-coral">Very High</span></td></tr>
+            <tr><td class="highlight">Consumer Lending</td><td style="color:var(--text2)">Kredivo, Akulaku, Funding Societies</td><td><span class="badge badge-coral">High</span></td></tr>
+            <tr><td class="highlight">SME Finance</td><td style="color:var(--text2)">Funding Societies, CapBay, Modalku</td><td><span class="badge badge-gold">Medium–High</span></td></tr>
+            <tr><td class="highlight">Insurance (Bancassurance)</td><td style="color:var(--text2)">PolicyStreet, PruGo, GrabInsure</td><td><span class="badge badge-gold">Medium</span></td></tr>
+            <tr><td class="highlight">Wealth Management</td><td style="color:var(--text2)">StashAway, Wahed, Luno</td><td><span class="badge badge-teal">Medium–Low</span></td></tr>
+            <tr><td class="highlight">Core Deposits</td><td style="color:var(--text2)">GXBank, Boost Bank</td><td><span class="badge badge-gold">Emerging</span></td></tr>
+            <tr><td class="highlight">Trade Finance</td><td style="color:var(--text2)">Marco, Contour, Taulia</td><td><span class="badge badge-teal">Low (Rising)</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-title">Fintech Advantage Sources</div>
+        <h3>Why banks are slower to respond</h3>
+        <div style="margin-top:14px">
+          <div style="padding:12px 14px;border-left:3px solid var(--coral);margin-bottom:10px;background:rgba(232,118,92,0.05);border-radius:0 6px 6px 0">
+            <div style="font-size:13px;font-weight:600;color:var(--coral);margin-bottom:3px">Legacy Infrastructure</div>
+            <div style="font-size:12px;color:var(--text2)">Core banking systems decades old. Change is expensive, slow, and high-risk.</div>
+          </div>
+          <div style="padding:12px 14px;border-left:3px solid var(--coral);margin-bottom:10px;background:rgba(232,118,92,0.05);border-radius:0 6px 6px 0">
+            <div style="font-size:13px;font-weight:600;color:var(--coral);margin-bottom:3px">Risk & Compliance Culture</div>
+            <div style="font-size:12px;color:var(--text2)">Innovation teams blocked by risk gatekeeping optimised for a different era.</div>
+          </div>
+          <div style="padding:12px 14px;border-left:3px solid var(--gold);margin-bottom:10px;background:rgba(201,168,76,0.05);border-radius:0 6px 6px 0">
+            <div style="font-size:13px;font-weight:600;color:var(--gold);margin-bottom:3px">Talent Competition</div>
+            <div style="font-size:12px;color:var(--text2)">Top engineers and product managers prefer fintech culture and equity upside.</div>
+          </div>
+          <div style="padding:12px 14px;border-left:3px solid var(--gold);margin-bottom:10px;background:rgba(201,168,76,0.05);border-radius:0 6px 6px 0">
+            <div style="font-size:13px;font-weight:600;color:var(--gold);margin-bottom:3px">Organisational Inertia</div>
+            <div style="font-size:12px;color:var(--text2)">Incumbent revenue streams create incentives to protect the status quo.</div>
+          </div>
+          <div style="padding:12px 14px;border-left:3px solid var(--teal);background:rgba(58,191,184,0.05);border-radius:0 6px 6px 0">
+            <div style="font-size:13px;font-weight:600;color:var(--teal);margin-bottom:3px">Customer Centricity Gap</div>
+            <div style="font-size:12px;color:var(--text2)">Banks optimise for products; fintechs optimise for customer journeys.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Collaboration -->
+  <div class="tab-panel" id="t3-1">
+    <div class="card" style="margin-bottom:24px">
+      <div class="card-title">Partnership Models</div>
+      <h3>The spectrum of bank-fintech collaboration</h3>
+      <div class="grid-3" style="margin-top:20px">
+        <div style="padding:18px;background:var(--navy3);border-radius:8px;border:1px solid var(--border)">
+          <div style="font-size:20px;margin-bottom:8px">🔗</div>
+          <h4 style="font-size:14px;color:var(--cream);margin-bottom:8px">White-label & Co-brand</h4>
+          <p style="font-size:12px;color:var(--text2);margin-bottom:10px">Bank distributes fintech product under its own brand. Bank retains the customer relationship throughout.</p>
+          <div class="tag-row"><span class="badge badge-teal">Low risk</span><span class="badge badge-blue">Fast deployment</span></div>
+          <div style="margin-top:10px;font-size:11px;color:var(--text3)">e.g. Bank + Robo-advisor, Bank + BNPL</div>
+        </div>
+        <div style="padding:18px;background:var(--navy3);border-radius:8px;border:1px solid rgba(201,168,76,0.2)">
+          <div style="font-size:20px;margin-bottom:8px">🤝</div>
+          <h4 style="font-size:14px;color:var(--cream);margin-bottom:8px">API Integration Partnership</h4>
+          <p style="font-size:12px;color:var(--text2);margin-bottom:10px">Fintech uses bank's APIs (or vice versa) to enrich a shared product. Revenue sharing model.</p>
+          <div class="tag-row"><span class="badge badge-gold">Medium risk</span><span class="badge badge-teal">Mutual value</span></div>
+          <div style="margin-top:10px;font-size:11px;color:var(--text3)">e.g. DBS + Ant Financial, Visa + Stripe</div>
+        </div>
+        <div style="padding:18px;background:var(--navy3);border-radius:8px;border:1px solid var(--border)">
+          <div style="font-size:20px;margin-bottom:8px">🏗️</div>
+          <h4 style="font-size:14px;color:var(--cream);margin-bottom:8px">Referral & Distribution</h4>
+          <p style="font-size:12px;color:var(--text2);margin-bottom:10px">Bank earns fee for directing customers to fintech products that complement but don't cannibalise existing offerings.</p>
+          <div class="tag-row"><span class="badge badge-teal">Low risk</span><span class="badge badge-blue">Fee income</span></div>
+        </div>
+        <div style="padding:18px;background:var(--navy3);border-radius:8px;border:1px solid var(--border)">
+          <div style="font-size:20px;margin-bottom:8px">🏢</div>
+          <h4 style="font-size:14px;color:var(--cream);margin-bottom:8px">Corporate Venture / Incubation</h4>
+          <p style="font-size:12px;color:var(--text2);margin-bottom:10px">Bank takes equity stake in early-stage fintechs. Strategic optionality, intelligence, and potential returns.</p>
+          <div class="tag-row"><span class="badge badge-coral">Higher risk</span><span class="badge badge-gold">Equity upside</span></div>
+          <div style="margin-top:10px;font-size:11px;color:var(--text3)">e.g. CIMB Ventures, Maybank Fintech Programme</div>
+        </div>
+        <div style="padding:18px;background:var(--navy3);border-radius:8px;border:1px solid rgba(201,168,76,0.2)">
+          <div style="font-size:20px;margin-bottom:8px">🎯</div>
+          <h4 style="font-size:14px;color:var(--cream);margin-bottom:8px">Acquisition</h4>
+          <p style="font-size:12px;color:var(--text2);margin-bottom:10px">Bank acquires fintech for talent, technology, or customer base. Fastest path to transformation capability.</p>
+          <div class="tag-row"><span class="badge badge-coral">High capital</span><span class="badge badge-gold">Strategic</span></div>
+          <div style="margin-top:10px;font-size:11px;color:var(--text3)">e.g. BBVA + Simple, JPMorgan + 55ip</div>
+        </div>
+        <div style="padding:18px;background:var(--navy3);border-radius:8px;border:1px solid var(--border)">
+          <div style="font-size:20px;margin-bottom:8px">⚡</div>
+          <h4 style="font-size:14px;color:var(--cream);margin-bottom:8px">Build (Internal Spinout)</h4>
+          <p style="font-size:12px;color:var(--text2);margin-bottom:10px">Bank builds its own fintech unit, isolated from legacy constraints. Greenfield digital bank subsidiary.</p>
+          <div class="tag-row"><span class="badge badge-gold">Full control</span><span class="badge badge-coral">Slowest</span></div>
+          <div style="margin-top:10px;font-size:11px;color:var(--text3)">e.g. Marcus by Goldman, Mox by Standard Chartered</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Framework -->
+  <div class="tab-panel" id="t3-2">
+    <div class="two-col">
+      <div>
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-title">Decision Framework</div>
+          <h3>Build / Buy / Partner Matrix</h3>
+          <div style="margin-top:16px;display:flex;gap:12px;align-items:flex-start">
+            <div class="matrix-axis-y">STRATEGIC IMPORTANCE →</div>
+            <div style="flex:1">
+              <div class="matrix">
+                <div class="matrix-cell q2"><div class="mc-label">BUILD or ACQUIRE</div><div class="mc-sub">Core + differentiating</div></div>
+                <div class="matrix-cell q1"><div class="mc-label">ACQUIRE or PARTNER</div><div class="mc-sub">Strategic, but behind curve</div></div>
+                <div class="matrix-cell q3"><div class="mc-label">OUTSOURCE or IGNORE</div><div class="mc-sub">Commodity, non-core</div></div>
+                <div class="matrix-cell q4"><div class="mc-label">PARTNER</div><div class="mc-sub">Important, complex to build</div></div>
+              </div>
+              <div class="matrix-axis-x">CAPABILITY GAP →</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title">Evaluation Criteria</div>
+          <h3>Assessing fintech partnerships</h3>
+          <div style="margin-top:14px">
+            <div class="accordion">
+              <div class="acc-header" onclick="acc(this)">Strategic fit <span class="acc-arrow">+</span></div>
+              <div class="acc-body">Does the fintech capability fill a gap in our customer value proposition, or is it peripheral? Will it strengthen our primary banking relationship or commoditise us?</div>
+            </div>
+            <div class="accordion">
+              <div class="acc-header" onclick="acc(this)">Regulatory & compliance alignment <span class="acc-arrow">+</span></div>
+              <div class="acc-body">Can the fintech meet our AML/KYC standards? Who bears regulatory liability? What data-sharing agreements are needed? BNM regulatory technology requirements must be met.</div>
+            </div>
+            <div class="accordion">
+              <div class="acc-header" onclick="acc(this)">Technology interoperability <span class="acc-arrow">+</span></div>
+              <div class="acc-body">Can we integrate without a multi-year programme? Is the fintech API-first and well-documented? What is the operational dependency risk if they fail or are acquired?</div>
+            </div>
+            <div class="accordion">
+              <div class="acc-header" onclick="acc(this)">Commercial model sustainability <span class="acc-arrow">+</span></div>
+              <div class="acc-body">Is the fintech financially stable? Does the partnership create a dependency that increases their negotiating power over time? Is the revenue model aligned to both parties' interests?</div>
+            </div>
+            <div class="accordion">
+              <div class="acc-header" onclick="acc(this)">Data ownership & privacy <span class="acc-arrow">+</span></div>
+              <div class="acc-body">Who owns the customer data generated through the partnership? PDPA compliance requires explicit consent frameworks. Data sovereignty must remain with the bank.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Case Studies -->
+  <div class="tab-panel" id="t3-3">
+    <div class="grid-2" style="margin-bottom:20px">
+      <div class="card">
+        <div class="card-title" style="color:var(--green)">Collaboration Success</div>
+        <h3>Standard Chartered + Mox Bank</h3>
+        <p style="font-size:13px;color:var(--text2);margin-top:10px;line-height:1.7">SC created Mox as a digital bank in Hong Kong with PCCW, HKT, and Trip.com. Structural separation from the parent bank allowed agile product development while leveraging SC's licence, capital, and risk management. Mox grew its customer base rapidly — at a pace that would have been impossible through any equivalent branch build-out.</p>
+        <div class="tag-row" style="margin-top:12px"><span class="badge badge-green">Greenfield spinout</span><span class="badge badge-blue">Ecosystem play</span><span class="badge badge-gold">Reached profitability</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:var(--coral)">Collaboration Caution</div>
+        <h3>Goldman Sachs + Apple Card</h3>
+        <p style="font-size:13px;color:var(--text2);margin-top:10px;line-height:1.7">Goldman provided balance sheet and banking infrastructure for Apple's marquee consumer product. Apple controlled the customer relationship, branding, and UX. Goldman absorbed credit losses while Apple captured brand loyalty. Goldman exited the partnership after significant losses — a cautionary illustration of the risk of becoming invisible infrastructure for a dominant platform player.</p>
+        <div class="tag-row" style="margin-top:12px"><span class="badge badge-coral">Partnership exit</span><span class="badge badge-gold">Key lesson</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:var(--teal)">Acquisition Success</div>
+        <h3>JPMorgan + 55ip</h3>
+        <p style="font-size:13px;color:var(--text2);margin-top:10px;line-height:1.7">Acquired automated tax-managed investing fintech to accelerate wealth management capabilities. Technology was integrated into JPMorgan Wealth Management in well under two years — a speed of deployment that would have been impossible through internal build. The acquired platform now manages a significant and growing pool of client assets.</p>
+        <div class="tag-row" style="margin-top:12px"><span class="badge badge-green">Successful integration</span><span class="badge badge-blue">Technology acquisition</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:var(--teal)">Southeast Asia Example</div>
+        <h3>CIMB × Touch 'n Go eWallet</h3>
+        <p style="font-size:13px;color:var(--text2);margin-top:10px;line-height:1.7">CIMB's strategic investment in TNG Digital — operator of Malaysia's largest e-wallet — created a bridge between traditional banking infrastructure and the digital payments ecosystem. CIMB accessed a digitally-active customer segment without building a competing product, while earning fee income and transaction data insights from the relationship.</p>
+        <div class="tag-row" style="margin-top:12px"><span class="badge badge-green">Malaysia context</span><span class="badge badge-gold">Minority stake model</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="discussion-box">
+    <div class="disc-title">Board Discussion Prompts</div>
+    <div class="disc-q">What is our current fintech engagement strategy — and is it proactive or reactive?</div>
+    <div class="disc-q">In the Goldman-Apple example, Goldman became the infrastructure for a superior customer relationship. Where in our business might we face the same risk?</div>
+    <div class="disc-q">What fintech capabilities — if acquired or partnered today — would give us the most competitive advantage in our primary markets?</div>
+  </div>
+
+  <div class="sec-nav">
+    <button class="nav-btn" onclick="goto(2)"><span class="arrow">←</span> Module 02</button>
+    <button class="nav-btn primary" onclick="goto(4)">Module 04: Revenue Models <span class="arrow">→</span></button>
+  </div>
+</section>
+
+<!-- ══════ SECTION 4: REVENUE ══════ -->
+<section id="s4">
+  <div class="section-eyebrow">Module 04 · 30 min</div>
+  <h2 class="section-title">Revenue &<br>Value Creation</h2>
+  <p class="section-subtitle">Digital banking is not a lower-revenue model — it is a structurally different revenue model. Understanding the new economics is essential for competitive strategy.</p>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="tab(this,'t4')">Revenue Streams</button>
+    <button class="tab-btn" onclick="tab(this,'t4')">Unit Economics</button>
+    <button class="tab-btn" onclick="tab(this,'t4')">Path to Profitability</button>
+    <button class="tab-btn" onclick="tab(this,'t4')">Value Creation</button>
+  </div>
+
+  <!-- TAB: Revenue Streams -->
+  <div class="tab-panel active" id="t4-0">
+    <div class="two-col">
+      <div>
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-title">Traditional vs Digital Revenue Mix</div>
+          <h3>A structural shift in income</h3>
+          <div style="margin-top:20px">
+            <div style="margin-bottom:24px">
+              <div style="font-size:12px;color:var(--text3);margin-bottom:10px;letter-spacing:1px">TRADITIONAL BANK — Dominated by interest income</div>
+              <div class="rev-bar-wrap">
+                <div class="rev-bar-label"><span class="name">Net Interest Income</span><span class="val">Dominant</span></div>
+                <div class="rev-bar"><div class="rev-bar-fill" style="width:65%;background:rgba(74,158,224,0.7)"></div></div>
+              </div>
+              <div class="rev-bar-wrap">
+                <div class="rev-bar-label"><span class="name">Fee & Commission</span><span class="val">Secondary</span></div>
+                <div class="rev-bar"><div class="rev-bar-fill" style="width:22%;background:rgba(74,158,224,0.5)"></div></div>
+              </div>
+              <div class="rev-bar-wrap">
+                <div class="rev-bar-label"><span class="name">Trading & Other</span><span class="val">Smaller share</span></div>
+                <div class="rev-bar"><div class="rev-bar-fill" style="width:12%;background:rgba(74,158,224,0.3)"></div></div>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:12px;color:var(--gold);margin-bottom:10px;letter-spacing:1px">MATURE DIGITAL BANK — Diversified income</div>
+              <div class="rev-bar-wrap">
+                <div class="rev-bar-label"><span class="name">Net Interest Income</span><span class="val">Reduced share</span></div>
+                <div class="rev-bar"><div class="rev-bar-fill" style="width:45%;background:var(--gold)"></div></div>
+              </div>
+              <div class="rev-bar-wrap">
+                <div class="rev-bar-label"><span class="name">Interchange & Card Revenue</span><span class="val">Growing</span></div>
+                <div class="rev-bar"><div class="rev-bar-fill" style="width:17%;background:rgba(201,168,76,0.7)"></div></div>
+              </div>
+              <div class="rev-bar-wrap">
+                <div class="rev-bar-label"><span class="name">Premium Subscriptions</span><span class="val">Recurring</span></div>
+                <div class="rev-bar"><div class="rev-bar-fill" style="width:12%;background:rgba(201,168,76,0.5)"></div></div>
+              </div>
+              <div class="rev-bar-wrap">
+                <div class="rev-bar-label"><span class="name">BaaS & API Fees</span><span class="val">Emerging</span></div>
+                <div class="rev-bar"><div class="rev-bar-fill" style="width:10%;background:rgba(201,168,76,0.35)"></div></div>
+              </div>
+              <div class="rev-bar-wrap">
+                <div class="rev-bar-label"><span class="name">Data & Marketplace</span><span class="val">Early stage</span></div>
+                <div class="rev-bar"><div class="rev-bar-fill" style="width:7%;background:rgba(201,168,76,0.2)"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title">New Revenue Streams Deep Dive</div>
+          <h3>Emerging digital income sources</h3>
+          <div style="margin-top:14px">
+            <div class="accordion">
+              <div class="acc-header" onclick="acc(this)">Interchange & Card Revenue <span class="acc-arrow">+</span></div>
+              <div class="acc-body">Every card swipe generates an interchange fee split between the card network, the issuing bank, and (sometimes) customer cashback. Neobanks built early revenue almost entirely on interchange from high-frequency users. Premium metal cards carry higher interchange rates, driving upgrade incentives.</div>
+            </div>
+            <div class="accordion">
+              <div class="acc-header" onclick="acc(this)">Tiered Subscription Model <span class="acc-arrow">+</span></div>
+              <div class="acc-body">Freemium base tier plus paid tiers with enhanced FX limits, travel insurance, priority support, lounge access, and premium cards. Paid tier customers generate meaningfully higher average revenue per user than free tier. Predictable recurring revenue reduces dependence on transaction cycles.</div>
+            </div>
+            <div class="accordion">
+              <div class="acc-header" onclick="acc(this)">Embedded Lending <span class="acc-arrow">+</span></div>
+              <div class="acc-body">Personal loans, overdrafts, and credit offered contextually within the app — triggered by spending patterns, salary timing, and cashflow gaps. Digital lending produces superior net interest margins compared to traditional underwriting, because real-time data enables more accurate risk pricing.</div>
+            </div>
+            <div class="accordion">
+              <div class="acc-header" onclick="acc(this)">Marketplace & Referral Fees <span class="acc-arrow">+</span></div>
+              <div class="acc-body">Digital banks curate third-party products — insurance, investments, mortgages — within their app and earn referral fees or revenue share. The bank acts as a distribution platform, monetising customer trust and data without underwriting risk.</div>
+            </div>
+            <div class="accordion">
+              <div class="acc-header" onclick="acc(this)">FX Spread & International Payments <span class="acc-arrow">+</span></div>
+              <div class="acc-body">Despite offering "zero FX fees," most neobanks earn revenue from the spread between the interbank rate and the rate offered to customers. Weekend and after-hours transactions typically carry additional mark-up. A significant portion of some neobanks' total revenue comes from FX alone.</div>
+            </div>
+            <div class="accordion">
+              <div class="acc-header" onclick="acc(this)">BaaS & API Revenue <span class="acc-arrow">+</span></div>
+              <div class="acc-body">Selling regulated banking infrastructure to non-bank companies at wholesale rates. This income stream is growing rapidly at institutions with mature API programmes. It diversifies away from interest rate sensitivity and creates stable, recurring B2B revenue valued at higher market multiples.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Unit Economics -->
+  <div class="tab-panel" id="t4-1">
+
+    <!-- Qualitative cards replacing stat cards -->
+    <div class="grid-4" style="margin-bottom:28px">
+      <div class="stat-card">
+        <div style="font-size:28px;margin-bottom:8px">🎯</div>
+        <div class="stat-label">Digital banks acquire customers far more cheaply</div>
+        <div class="stat-sub">Referral and viral growth vs. branch and advertising spend</div>
+      </div>
+      <div class="stat-card">
+        <div style="font-size:28px;margin-bottom:8px">🏦</div>
+        <div class="stat-label">Traditional bank acquisition costs are multiples higher</div>
+        <div class="stat-sub">Branch infrastructure, relationship managers, marketing</div>
+      </div>
+      <div class="stat-card">
+        <div style="font-size:28px;margin-bottom:8px">⏱️</div>
+        <div class="stat-label">CAC payback period is manageable at scale</div>
+        <div class="stat-sub">Typically recovered within one to two years for engaged customers</div>
+      </div>
+      <div class="stat-card">
+        <div style="font-size:28px;margin-bottom:8px">💎</div>
+        <div class="stat-label">Engaged neobank customers generate substantial LTV</div>
+        <div class="stat-sub">Through cross-sell of lending, subscriptions, and investments</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Nubank — A Documented Journey</div>
+        <h3>From loss-making to highly profitable</h3>
+        <p style="font-size:13px;color:var(--text2);margin:12px 0 16px">Nubank's public filings illustrate how digital bank unit economics evolve over time:</p>
+        <div style="padding:14px;background:var(--navy3);border-radius:8px;margin-bottom:10px">
+          <div style="font-size:12px;color:var(--coral);font-weight:600;margin-bottom:4px">EARLY STAGE</div>
+          <p style="font-size:12px;color:var(--text2)">Relatively low revenue per user, investment-stage losses. Priority was acquiring customers cheaply through word-of-mouth — their customer acquisition cost remained remarkably low throughout.</p>
+        </div>
+        <div style="padding:14px;background:var(--navy3);border-radius:8px;margin-bottom:10px">
+          <div style="font-size:12px;color:var(--gold);font-weight:600;margin-bottom:4px">GROWTH STAGE</div>
+          <p style="font-size:12px;color:var(--text2)">Revenue per user grew significantly as customers deepened their relationship — adding credit, insurance, and investments. Cost to serve remained flat despite scale.</p>
+        </div>
+        <div style="padding:14px;background:var(--navy3);border-radius:8px">
+          <div style="font-size:12px;color:var(--green);font-weight:600;margin-bottom:4px">MATURE STAGE</div>
+          <p style="font-size:12px;color:var(--text2)">Sustained profitability with a strong Net Promoter Score — among the highest in global banking. Over a hundred million active customers across Latin America.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Engagement Drives Revenue</div>
+        <h3>The customer activation flywheel</h3>
+        <div style="margin-top:16px">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:12px;padding:12px;background:rgba(201,168,76,0.08);border-radius:8px;border:1px solid rgba(201,168,76,0.2)">
+              <div style="width:36px;height:36px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--navy);flex-shrink:0">1</div>
+              <div><div style="font-size:13px;font-weight:600;color:var(--cream)">Acquire: Free account</div><div style="font-size:11px;color:var(--text3)">Zero-fee, instant onboarding. Low CAC via referral.</div></div>
+            </div>
+            <div style="text-align:center;color:var(--text3);font-size:12px">↓ Data accumulates</div>
+            <div style="display:flex;align-items:center;gap:12px;padding:12px;background:rgba(201,168,76,0.08);border-radius:8px;border:1px solid rgba(201,168,76,0.2)">
+              <div style="width:36px;height:36px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--navy);flex-shrink:0">2</div>
+              <div><div style="font-size:13px;font-weight:600;color:var(--cream)">Activate: Daily use behaviour</div><div style="font-size:11px;color:var(--text3)">Spending insights, cashback, and budgeting drive engagement.</div></div>
+            </div>
+            <div style="text-align:center;color:var(--text3);font-size:12px">↓ Trust grows</div>
+            <div style="display:flex;align-items:center;gap:12px;padding:12px;background:rgba(201,168,76,0.08);border-radius:8px;border:1px solid rgba(201,168,76,0.2)">
+              <div style="width:36px;height:36px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--navy);flex-shrink:0">3</div>
+              <div><div style="font-size:13px;font-weight:600;color:var(--cream)">Upsell: Premium products</div><div style="font-size:11px;color:var(--text3)">Credit, savings, insurance, investments — contextually offered.</div></div>
+            </div>
+            <div style="text-align:center;color:var(--text3);font-size:12px">↓ Data improves pricing</div>
+            <div style="display:flex;align-items:center;gap:12px;padding:12px;background:rgba(109,191,138,0.1);border-radius:8px;border:1px solid rgba(109,191,138,0.3)">
+              <div style="width:36px;height:36px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--navy);flex-shrink:0">4</div>
+              <div><div style="font-size:13px;font-weight:600;color:var(--cream)">Monetise: Primary relationship</div><div style="font-size:11px;color:var(--text3)">Salary crediting → full banking primary status → maximum LTV.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Profitability -->
+  <div class="tab-panel" id="t4-2">
+    <div class="card" style="margin-bottom:24px">
+      <div class="card-title">The Path to Profitability</div>
+      <h3>Stages of digital bank economics</h3>
+      <div class="grid-3" style="margin-top:20px">
+        <div style="padding:20px;background:var(--navy3);border:1px solid rgba(232,118,92,0.3);border-radius:8px">
+          <div style="font-size:11px;color:var(--coral);font-weight:600;letter-spacing:1px;margin-bottom:8px">PHASE 1: GROWTH</div>
+          <div style="font-size:22px;color:var(--cream);font-family:'Cormorant Garamond',serif;font-weight:300;margin-bottom:10px">Early years</div>
+          <p style="font-size:12px;color:var(--text2);line-height:1.7">Subsidised growth. Revenue below opex. Investor capital funds customer acquisition and product development. Priority: customer numbers and engagement metrics, not profitability.</p>
+          <div style="margin-top:12px;padding:8px;background:rgba(232,118,92,0.1);border-radius:6px;font-size:12px;color:var(--coral)">Revenue: LOW · Costs: HIGH</div>
+        </div>
+        <div style="padding:20px;background:var(--navy3);border:1px solid rgba(201,168,76,0.3);border-radius:8px">
+          <div style="font-size:11px;color:var(--gold);font-weight:600;letter-spacing:1px;margin-bottom:8px">PHASE 2: SCALE</div>
+          <div style="font-size:22px;color:var(--cream);font-family:'Cormorant Garamond',serif;font-weight:300;margin-bottom:10px">Mid years</div>
+          <p style="font-size:12px;color:var(--text2);line-height:1.7">Revenue diversification. Cross-sell of lending, premium tiers, and marketplace products. Marginal cost of serving additional customers approaches zero. Path to EBITDA breakeven emerges.</p>
+          <div style="margin-top:12px;padding:8px;background:rgba(201,168,76,0.1);border-radius:6px;font-size:12px;color:var(--gold)">Revenue: GROWING · Costs: STABILISING</div>
+        </div>
+        <div style="padding:20px;background:var(--navy3);border:1px solid rgba(109,191,138,0.3);border-radius:8px">
+          <div style="font-size:11px;color:var(--green);font-weight:600;letter-spacing:1px;margin-bottom:8px">PHASE 3: PROFIT</div>
+          <div style="font-size:22px;color:var(--cream);font-family:'Cormorant Garamond',serif;font-weight:300;margin-bottom:10px">Mature stage</div>
+          <p style="font-size:12px;color:var(--text2);line-height:1.7">Operating leverage materialises. Fixed costs spread over large user base. Lending book matures. Primary account penetration drives salary deposits. Revenue per user expands to match or exceed traditional banks.</p>
+          <div style="margin-top:12px;padding:8px;background:rgba(109,191,138,0.1);border-radius:6px;font-size:12px;color:var(--green)">Revenue: HIGH · Costs: LOW (per unit)</div>
+        </div>
+      </div>
+    </div>
+    <div class="pull-quote">
+      <p>"The leading neobanks have now demonstrated the full journey — from subsidised growth to genuine profitability. Investors now expect that timeline to be compressed for new entrants, intensifying the focus on unit economics from day one."</p>
+      <cite>— Andreessen Horowitz Fintech Report</cite>
+    </div>
+  </div>
+
+  <!-- TAB: Value Creation -->
+  <div class="tab-panel" id="t4-3">
+    <div class="two-col">
+      <div>
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-title">Value Creation Framework</div>
+          <h3>Where digital banks create superior value</h3>
+          <div style="margin-top:16px">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div style="padding:14px;background:rgba(58,191,184,0.08);border:1px solid rgba(58,191,184,0.2);border-radius:8px">
+                <div style="font-size:12px;color:var(--teal);font-weight:600;margin-bottom:6px">DATA ADVANTAGE</div>
+                <p style="font-size:12px;color:var(--text2)">Real-time transaction data enables hyper-personalised risk pricing, fraud detection, and product recommendations — producing meaningfully better credit loss rates than traditional scoring.</p>
+              </div>
+              <div style="padding:14px;background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.2);border-radius:8px">
+                <div style="font-size:12px;color:var(--gold);font-weight:600;margin-bottom:6px">DISTRIBUTION COST</div>
+                <p style="font-size:12px;color:var(--text2)">Near-zero marginal distribution cost. Reaching the millionth customer costs almost nothing more than the thousandth. Traditional banks' marginal cost stays linear with branches.</p>
+              </div>
+              <div style="padding:14px;background:rgba(74,158,224,0.08);border:1px solid rgba(74,158,224,0.2);border-radius:8px">
+                <div style="font-size:12px;color:var(--blue);font-weight:600;margin-bottom:6px">ENGAGEMENT DEPTH</div>
+                <p style="font-size:12px;color:var(--text2)">Neobank apps are opened far more frequently than traditional banking apps — often many times per month vs. a few times per year. Higher engagement means more cross-sell and stickier relationships.</p>
+              </div>
+              <div style="padding:14px;background:rgba(109,191,138,0.08);border:1px solid rgba(109,191,138,0.2);border-radius:8px">
+                <div style="font-size:12px;color:var(--green);font-weight:600;margin-bottom:6px">SPEED OF INNOVATION</div>
+                <p style="font-size:12px;color:var(--text2)">Cloud-native architecture enables feature release in weeks. Legacy core banking systems may take a year or more for equivalent changes. A compounding competitive advantage over time.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Valuation Multiples</div>
+          <h3>Why markets pay a premium</h3>
+          <table class="compare-table" style="margin-top:12px">
+            <thead><tr><th>Bank Type</th><th>P/E Multiple</th><th>Price-to-Book</th></tr></thead>
+            <tbody>
+              <tr><td class="highlight">Traditional Large Bank</td><td style="color:var(--text2)">Lower multiple</td><td style="color:var(--text2)">Near or below book value</td></tr>
+              <tr><td class="highlight">Digital Bank (profitable)</td><td style="color:var(--gold)">Significantly higher</td><td style="color:var(--gold)">Substantial premium to book</td></tr>
+              <tr><td class="highlight">Neobank (growth stage)</td><td style="color:var(--teal)">Not meaningful (loss-making)</td><td style="color:var(--teal)">Very high premium</td></tr>
+            </tbody>
+          </table>
+          <div class="note-box" style="margin-top:14px;font-size:12px">Markets assign higher multiples to recurring, diversified revenue streams than to NII-dependent earnings — rewarding the digital bank model structurally.</div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title">Strategic Value Imperatives</div>
+          <h3>What boards must prioritise</h3>
+          <div style="margin-top:14px">
+            <div style="margin-bottom:14px;padding:16px;background:var(--navy3);border-radius:8px;border-left:3px solid var(--gold)">
+              <div style="font-size:13px;font-weight:600;color:var(--cream);margin-bottom:6px">1. Rethink the cost structure</div>
+              <p style="font-size:12px;color:var(--text2)">Significantly reduce cost-to-serve through automation, AI, and rationalising physical footprint. Without cost parity, competing on price is not viable.</p>
+            </div>
+            <div style="margin-bottom:14px;padding:16px;background:var(--navy3);border-radius:8px;border-left:3px solid var(--gold)">
+              <div style="font-size:13px;font-weight:600;color:var(--cream);margin-bottom:6px">2. Monetise your data asset</div>
+              <p style="font-size:12px;color:var(--text2)">Traditional banks hold decades of transaction data that is largely unused. Behavioural analytics, AI credit scoring, and personalised product engines unlock hidden revenue potential.</p>
+            </div>
+            <div style="margin-bottom:14px;padding:16px;background:var(--navy3);border-radius:8px;border-left:3px solid var(--gold)">
+              <div style="font-size:13px;font-weight:600;color:var(--cream);margin-bottom:6px">3. Defend primary banking status</div>
+              <p style="font-size:12px;color:var(--text2)">Salary crediting plus recurring payments creates strong retention. Losing primary account status to a neobank is a long-term, compounding revenue loss. These relationships must be actively defended.</p>
+            </div>
+            <div style="margin-bottom:14px;padding:16px;background:var(--navy3);border-radius:8px;border-left:3px solid var(--gold)">
+              <div style="font-size:13px;font-weight:600;color:var(--cream);margin-bottom:6px">4. Build recurring, non-interest income</div>
+              <p style="font-size:12px;color:var(--text2)">Interest rate sensitivity creates earnings volatility. Subscription, platform, and BaaS income provides stable, rate-independent revenue — valued at meaningfully higher multiples by markets.</p>
+            </div>
+            <div style="padding:16px;background:var(--navy3);border-radius:8px;border-left:3px solid var(--gold)">
+              <div style="font-size:13px;font-weight:600;color:var(--cream);margin-bottom:6px">5. Invest in the technology balance sheet</div>
+              <p style="font-size:12px;color:var(--text2)">Technology investment should be viewed as a strategic asset, not a cost centre. Every ringgit invested in modernising core infrastructure reduces future technical debt that constrains agility.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="discussion-box">
+    <div class="disc-title">Board Discussion Prompts</div>
+    <div class="disc-q">What is our current cost-to-serve per customer, and what is our target? Is our roadmap credible at the pace required?</div>
+    <div class="disc-q">What percentage of our revenue is non-interest income? Is this increasing or decreasing — and what is our target mix?</div>
+    <div class="disc-q">How are we measuring and reporting on customer lifetime value, and is it trending in the right direction?</div>
+  </div>
+
+  <div class="sec-nav">
+    <button class="nav-btn" onclick="goto(3)"><span class="arrow">←</span> Module 03</button>
+    <button class="nav-btn primary" onclick="goto(5)">Key Takeaways <span class="arrow">→</span></button>
+  </div>
+</section>
+
+<!-- ══════ SECTION 5: TAKEAWAYS ══════ -->
+<section id="s5">
+  <div class="section-eyebrow">Session Close</div>
+  <h2 class="section-title">Key Takeaways &<br>Strategic Imperatives</h2>
+  <p class="section-subtitle">The digital banking transformation is not a future risk — it is a present reality. These are the five convictions every board member should leave with.</p>
+
+  <div style="display:grid;grid-template-columns:1fr;gap:16px;max-width:860px;margin-bottom:40px">
+    <div class="card card-accent">
+      <div style="display:flex;align-items:flex-start;gap:16px">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:36px;color:var(--gold);font-weight:300;line-height:1;flex-shrink:0">01</div>
+        <div>
+          <h3 style="font-size:16px;color:var(--cream);margin-bottom:6px">The cost structure gap is existential, not tactical</h3>
+          <p style="font-size:13px;color:var(--text2)">Digital banks serving customers at a fraction of traditional bank cost will price you out of key segments over the coming decade. Cost transformation is a board-level priority, not a management efficiency programme.</p>
+        </div>
+      </div>
+    </div>
+    <div class="card card-accent">
+      <div style="display:flex;align-items:flex-start;gap:16px">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:36px;color:var(--gold);font-weight:300;line-height:1;flex-shrink:0">02</div>
+        <div>
+          <h3 style="font-size:16px;color:var(--cream);margin-bottom:6px">Open banking is an opportunity as much as a threat</h3>
+          <p style="font-size:13px;color:var(--text2)">Banks with mature API capabilities will earn new fee income, attract fintech partnerships, and extend their reach beyond their own customers. Treat open banking as product development, not compliance overhead.</p>
+        </div>
+      </div>
+    </div>
+    <div class="card card-accent">
+      <div style="display:flex;align-items:flex-start;gap:16px">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:36px;color:var(--gold);font-weight:300;line-height:1;flex-shrink:0">03</div>
+        <div>
+          <h3 style="font-size:16px;color:var(--cream);margin-bottom:6px">The fintech strategy must be proactive, not reactive</h3>
+          <p style="font-size:13px;color:var(--text2)">Every quarter spent without a clear Build/Buy/Partner decision is a quarter of competitive advantage ceded. The board should demand and review a fintech engagement strategy on a regular basis.</p>
+        </div>
+      </div>
+    </div>
+    <div class="card card-accent">
+      <div style="display:flex;align-items:flex-start;gap:16px">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:36px;color:var(--gold);font-weight:300;line-height:1;flex-shrink:0">04</div>
+        <div>
+          <h3 style="font-size:16px;color:var(--cream);margin-bottom:6px">Revenue diversification is a strategic, not financial, imperative</h3>
+          <p style="font-size:13px;color:var(--text2)">Institutions dependent on net interest income face rate cycles, margin compression, and digital disintermediation simultaneously. Platform, subscription, and data revenue streams protect long-term earnings quality.</p>
+        </div>
+      </div>
+    </div>
+    <div class="card card-accent">
+      <div style="display:flex;align-items:flex-start;gap:16px">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:36px;color:var(--gold);font-weight:300;line-height:1;flex-shrink:0">05</div>
+        <div>
+          <h3 style="font-size:16px;color:var(--cream);margin-bottom:6px">The customer relationship is the ultimate moat — defend it</h3>
+          <p style="font-size:13px;color:var(--text2)">Every product, partnership, and technology decision should be evaluated against one question: does this strengthen or weaken our primary banking relationship? Institutions that lose primary account status rarely recover it.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:32px;background:rgba(201,168,76,0.05);border-color:rgba(201,168,76,0.3)">
+    <div class="card-title">Final Board Questions for Strategy Review</div>
+    <div class="grid-2" style="margin-top:16px;gap:12px">
+      <div style="padding:14px;background:var(--navy2);border-radius:8px;border:1px solid var(--border)">
+        <p style="font-size:13px;color:var(--cream);line-height:1.7"><strong style="color:var(--gold)">Technology:</strong> Is our core banking modernisation programme moving fast enough to support digital-first product development in the near term?</p>
+      </div>
+      <div style="padding:14px;background:var(--navy2);border-radius:8px;border:1px solid var(--border)">
+        <p style="font-size:13px;color:var(--cream);line-height:1.7"><strong style="color:var(--gold)">Capital Allocation:</strong> What percentage of capex is directed at digital transformation, and is this proportion growing year on year?</p>
+      </div>
+      <div style="padding:14px;background:var(--navy2);border-radius:8px;border:1px solid var(--border)">
+        <p style="font-size:13px;color:var(--cream);line-height:1.7"><strong style="color:var(--gold)">Talent:</strong> Do we have the technology and product leadership to execute a digital banking strategy? What is our plan for attracting and retaining digital talent?</p>
+      </div>
+      <div style="padding:14px;background:var(--navy2);border-radius:8px;border:1px solid var(--border)">
+        <p style="font-size:13px;color:var(--cream);line-height:1.7"><strong style="color:var(--gold)">Governance:</strong> How are digital banking risks — cyber, model risk, third-party — being monitored and reported at board level?</p>
+      </div>
+      <div style="padding:14px;background:var(--navy2);border-radius:8px;border:1px solid var(--border)">
+        <p style="font-size:13px;color:var(--cream);line-height:1.7"><strong style="color:var(--gold)">Metrics:</strong> What new KPIs should we be tracking beyond traditional banking metrics — customer acquisition cost, lifetime value, digital penetration rate, engagement depth?</p>
+      </div>
+      <div style="padding:14px;background:var(--navy2);border-radius:8px;border:1px solid var(--border)">
+        <p style="font-size:13px;color:var(--cream);line-height:1.7"><strong style="color:var(--gold)">Competition:</strong> Who are the digital entrants we are most concerned about in our primary markets, and what is our specific response to each?</p>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center;padding:40px 0;border-top:1px solid var(--border)">
+    <div style="font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:300;color:var(--gold2);margin-bottom:10px;font-style:italic">Thank you</div>
+    <p style="font-size:14px;color:var(--text2);max-width:480px;margin:0 auto">This material is prepared for executive training purposes. All data points are sourced from publicly available industry research — full references are available in the accompanying document.</p>
+  </div>
+
+  <div class="sec-nav">
+    <button class="nav-btn" onclick="goto(4)"><span class="arrow">←</span> Module 04</button>
+    <button class="nav-btn primary" onclick="goto(0)">↑ Return to Top</button>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+const sections = document.querySelectorAll('section');
+const navItems = document.querySelectorAll('.nav-item');
+let current = 0;
+
+function goto(idx) {
+  sections[current].classList.remove('active');
+  navItems[current].classList.remove('active');
+  navItems[current].classList.add('done');
+  current = idx;
+  sections[current].classList.add('active');
+  navItems[current].classList.add('active');
+  navItems[current].classList.remove('done');
+  const pct = Math.round((current / (sections.length - 1)) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent = pct + '%';
+  window.scrollTo({ top: 0 });
+}
+
+function tab(btn, group) {
+  const bar = btn.closest('.tab-bar');
+  const btns = bar.querySelectorAll('.tab-btn');
+  const idx = Array.from(btns).indexOf(btn);
+  btns.forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const sec = btn.closest('section');
+  const panels = sec.querySelectorAll('.tab-panel[id^="' + group + '-"]');
+  panels.forEach((p, i) => {
+    p.classList.remove('active');
+    if (i === idx) p.classList.add('active');
+  });
+}
+
+function acc(header) {
+  header.classList.toggle('open');
+  const body = header.nextElementSibling;
+  body.classList.toggle('open');
+}
+</script>
+</body>
+</html>
